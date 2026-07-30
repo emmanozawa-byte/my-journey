@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Field Notes — A Travel Journal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FAFAF8;
+    --card:#FFFFFF;
+    --ink:#232B27;
+    --muted:#70746E;
+    --accent:#3F6C6B;
+    --accent-dark:#2C4E4D;
+    --line:#E4E1D8;
+    --shadow: 0 20px 50px rgba(35,43,39,0.08);
+  }
+
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.001ms !important; transition-duration:0.001ms !important; }
+  }
+
+  a{ color:inherit; text-decoration:none; }
+
+  /* ---------- Header ---------- */
+  header{
+    position:sticky;
+    top:0;
+    z-index:20;
+    background:rgba(250,250,248,0.85);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+    padding:22px 48px;
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+  }
+  header .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--muted);
+  }
+  header h1{
+    font-family:'Fraunces', serif;
+    font-weight:500;
+    font-size:21px;
+    margin:2px 0 0;
+    letter-spacing:-0.01em;
+    cursor:pointer;
+  }
+  header .count{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--muted);
+  }
+
+  /* ---------- Home / grid view ---------- */
+  main{
+    max-width:1100px;
+    margin:0 auto;
+    padding:56px 48px 100px;
+  }
+
+  .intro-block{
+    max-width:560px;
+    margin-bottom:56px;
+  }
+  .intro-block p{
+    font-family:'Fraunces', serif;
+    font-style:italic;
+    font-size:19px;
+    line-height:1.55;
+    margin:0;
+  }
+  .intro-block span{
+    display:block;
+    margin-top:10px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--muted);
+    font-style:normal;
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:36px 28px;
+  }
+
+  .card{
+    display:block;
+    cursor:pointer;
+    opacity:0;
+    animation:cardIn 0.6s ease forwards;
+  }
+  .card .thumb{
+    width:100%;
+    aspect-ratio:4/5;
+    object-fit:cover;
+    border-radius:3px;
+    background:var(--line);
+    transition:transform 0.5s cubic-bezier(.2,.8,.2,1);
+  }
+  .card:hover .thumb{ transform:scale(1.02); }
+  .card .meta{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    margin-top:14px;
+  }
+  .card .place{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:19px;
+    letter-spacing:-0.01em;
+  }
+  .card .when{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--muted);
+    white-space:nowrap;
+  }
+  .card .excerpt{
+    font-size:13.5px;
+    color:var(--muted);
+    line-height:1.5;
+    margin-top:6px;
+  }
+
+  @keyframes cardIn{
+    from{ opacity:0; transform:translateY(10px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+
+  /* ---------- Post view ---------- */
+  .post{
+    display:none;
+    max-width:760px;
+    margin:0 auto;
+    padding:56px 48px 120px;
+  }
+  .post.open{ display:block; }
+  main.hidden{ display:none; }
+
+  .back-link{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--muted);
+    cursor:pointer;
+    margin-bottom:36px;
+  }
+  .back-link:hover{ color:var(--ink); }
+
+  .post-coords{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--accent);
+    margin-bottom:8px;
+  }
+  .post h2{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:44px;
+    line-height:1.05;
+    margin:0 0 10px;
+    letter-spacing:-0.015em;
+  }
+  .post .date{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--muted);
+    margin-bottom:32px;
+  }
+  .post .story{
+    font-size:17px;
+    line-height:1.8;
+    margin-bottom:40px;
+  }
+
+  .post .hero{
+    width:100%;
+    aspect-ratio:16/9;
+    object-fit:cover;
+    border-radius:4px;
+    margin-bottom:40px;
+    box-shadow:var(--shadow);
+  }
+
+  .post-gallery{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+    margin-bottom:20px;
+  }
+  .post-gallery img{
+    width:100%;
+    aspect-ratio:1/1;
+    object-fit:cover;
+    border-radius:3px;
+    cursor:zoom-in;
+    opacity:0;
+    animation:photoIn 0.5s ease forwards;
+  }
+  .post-gallery img:nth-child(1){ animation-delay:0.05s; }
+  .post-gallery img:nth-child(2){ animation-delay:0.12s; }
+  .post-gallery img:nth-child(3){ animation-delay:0.19s; }
+  .post-gallery img:nth-child(4){ animation-delay:0.26s; }
+  @keyframes photoIn{
+    from{ opacity:0; transform:translateY(6px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+
+  .post-nav{
+    display:flex;
+    justify-content:space-between;
+    margin-top:60px;
+    padding-top:24px;
+    border-top:1px solid var(--line);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+  }
+  .post-nav a{ cursor:pointer; color:var(--muted); }
+  .post-nav a:hover{ color:var(--accent); }
+  .post-nav .next{ text-align:right; }
+
+  /* ---------- Lightbox ---------- */
+  .lightbox{
+    position:fixed;
+    inset:0;
+    background:rgba(35,43,39,0.92);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    z-index:50;
+    cursor:zoom-out;
+  }
+  .lightbox.open{ display:flex; }
+  .lightbox img{
+    max-width:88vw;
+    max-height:86vh;
+    border-radius:2px;
+  }
+
+  @media (max-width: 860px){
+    .grid{ grid-template-columns:repeat(2, 1fr); gap:28px 18px; }
+    header{ padding:18px 24px; }
+    main{ padding:36px 24px 80px; }
+    .post{ padding:36px 24px 80px; }
+    .post h2{ font-size:32px; }
+  }
+  @media (max-width: 520px){
+    .grid{ grid-template-columns:1fr; }
+    .post-gallery{ grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="eyebrow">Field Notes</div>
+    <h1 id="homeLink">Where I've Been</h1>
+  </div>
+  <div class="count" id="tripCount">6 entries</div>
+</header>
+
+<main id="home">
+  <div class="intro-block">
+    <p>Six trips, six small collections of light and weather — kept mostly so I don't forget them.</p>
+    <span>Click any entry to read the full notebook</span>
+  </div>
+  <div class="grid" id="grid"></div>
+</main>
+
+<article class="post" id="post">
+  <div class="back-link" id="backLink">&larr; All entries</div>
+  <div id="postContent"></div>
+</article>
+
+<div class="lightbox" id="lightbox">
+  <img id="lightboxImg" src="" alt="">
+</div>
+
+<script>
+  // ---------------------------------------------------------------
+  // TRIP DATA — replace image URLs with paths to your own photos
+  // (e.g. "photos/paris-1.jpg") and edit story/excerpt/date freely.
+  // "cover" is used on the home grid card; "photos" is the gallery
+  // shown inside the full post.
+  // ---------------------------------------------------------------
+  const trips = [
+    {
+      id: "paris",
+      name: "Paris, France",
+      coords: "48.8566° N, 2.3522° E",
+      date: "April 2024",
+      excerpt: "Grey mornings and warm bread — a city that rewards wandering.",
+      story: "Grey mornings and warm bread. Spent most of it walking rather than seeing any single 'sight' — the city rewards wandering more than checklists. Best afternoon was an accidental one, ducking into a courtyard off Rue Mouffetard to wait out the rain.",
+      cover: "https://picsum.photos/seed/paris1/700/900",
+      photos: [
+        "https://picsum.photos/seed/paris1/700/700",
+        "https://picsum.photos/seed/paris2/700/700",
+        "https://picsum.photos/seed/paris3/700/700",
+        "https://picsum.photos/seed/paris4/700/700"
+      ]
+    },
+    {
+      id: "reykjavik",
+      name: "Reykjavík, Iceland",
+      coords: "64.1466° N, 21.9426° W",
+      date: "September 2023",
+      excerpt: "Wind that argues with you, and one good hour of green sky.",
+      story: "Wind that argues with you. Chased the northern lights for three nights and got one good hour of green sky on the last one — worth every freezing minute standing on that gravel road outside town.",
+      cover: "https://picsum.photos/seed/iceland1/700/900",
+      photos: [
+        "https://picsum.photos/seed/iceland1/700/700",
+        "https://picsum.photos/seed/iceland2/700/700",
+        "https://picsum.photos/seed/iceland3/700/700",
+        "https://picsum.photos/seed/iceland4/700/700"
+      ]
+    },
+    {
+      id: "kyoto",
+      name: "Kyoto, Japan",
+      coords: "35.0116° N, 135.7681° E",
+      date: "November 2023",
+      excerpt: "Maple season by design, and temple courtyards before the crowds.",
+      story: "Maple season by design, not luck. Quiet temple courtyards in the early morning before the crowds arrive were worth the 6am alarm every single time. Bought too much matcha and don't regret it.",
+      cover: "https://picsum.photos/seed/kyoto1/700/900",
+      photos: [
+        "https://picsum.photos/seed/kyoto1/700/700",
+        "https://picsum.photos/seed/kyoto2/700/700",
+        "https://picsum.photos/seed/kyoto3/700/700",
+        "https://picsum.photos/seed/kyoto4/700/700"
+      ]
+    },
+    {
+      id: "bali",
+      name: "Bali, Indonesia",
+      coords: "8.3405° S, 115.0920° E",
+      date: "July 2024",
+      excerpt: "Rice terraces at dawn, rain every afternoon like clockwork.",
+      story: "Rice terraces at dawn, then rain every afternoon like clockwork. Learned to plan around it instead of fighting it — mornings for hiking, afternoons for reading on a covered porch somewhere.",
+      cover: "https://picsum.photos/seed/bali1/700/900",
+      photos: [
+        "https://picsum.photos/seed/bali1/700/700",
+        "https://picsum.photos/seed/bali2/700/700",
+        "https://picsum.photos/seed/bali3/700/700",
+        "https://picsum.photos/seed/bali4/700/700"
+      ]
+    },
+    {
+      id: "capetown",
+      name: "Cape Town, South Africa",
+      coords: "33.9249° S, 18.4241° E",
+      date: "January 2024",
+      excerpt: "Table Mountain changes its mood hourly with the cloud cover.",
+      story: "Table Mountain changes its mood hourly with the cloud cover. Best meal of the whole trip was a small unmarked place near Bo-Kaap that a stranger on the tram recommended.",
+      cover: "https://picsum.photos/seed/capetown1/700/900",
+      photos: [
+        "https://picsum.photos/seed/capetown1/700/700",
+        "https://picsum.photos/seed/capetown2/700/700",
+        "https://picsum.photos/seed/capetown3/700/700",
+        "https://picsum.photos/seed/capetown4/700/700"
+      ]
+    },
+    {
+      id: "patagonia",
+      name: "Patagonia, Argentina",
+      coords: "45.0000° S, 71.0000° W",
+      date: "March 2023",
+      excerpt: "Wind so constant it stops registering as weather.",
+      story: "Wind so constant it stops registering as weather. Ten days of hiking and the scale of everything never stopped being unsettling in a good way. Would go back just for the silence at El Chaltén.",
+      cover: "https://picsum.photos/seed/patagonia1/700/900",
+      photos: [
+        "https://picsum.photos/seed/patagonia1/700/700",
+        "https://picsum.photos/seed/patagonia2/700/700",
+        "https://picsum.photos/seed/patagonia3/700/700",
+        "https://picsum.photos/seed/patagonia4/700/700"
+      ]
+    }
+  ];
+
+  const grid = document.getElementById('grid');
+  const home = document.getElementById('home');
+  const post = document.getElementById('post');
+  const postContent = document.getElementById('postContent');
+  const lightbox = document.getElementById('lightbox');
+  const lightboxImg = document.getElementById('lightboxImg');
+
+  document.getElementById('tripCount').textContent = trips.length + ' entries';
+
+  trips.forEach((trip, i) => {
+    const card = document.createElement('a');
+    card.className = 'card';
+    card.style.animationDelay = (i * 0.06) + 's';
+    card.innerHTML = `
+      <img class="thumb" src="${trip.cover}" alt="${trip.name}" loading="lazy">
+      <div class="meta">
+        <div class="place">${trip.name}</div>
+        <div class="when">${trip.date}</div>
+      </div>
+      <div class="excerpt">${trip.excerpt}</div>
+    `;
+    card.addEventListener('click', () => openPost(trip.id));
+    grid.appendChild(card);
+  });
+
+  function openPost(id){
+    const idx = trips.findIndex(t => t.id === id);
+    const trip = trips[idx];
+    const prev = trips[(idx - 1 + trips.length) % trips.length];
+    const next = trips[(idx + 1) % trips.length];
+
+    postContent.innerHTML = `
+      <div class="post-coords">${trip.coords}</div>
+      <h2>${trip.name}</h2>
+      <div class="date">${trip.date}</div>
+      <img class="hero" src="${trip.photos[0]}" alt="${trip.name}">
+      <div class="story">${trip.story}</div>
+      <div class="post-gallery">
+        ${trip.photos.map(src => `<img src="${src}" alt="${trip.name}">`).join('')}
+      </div>
+      <div class="post-nav">
+        <a class="prev" data-id="${prev.id}">&larr; ${prev.name}</a>
+        <a class="next" data-id="${next.id}">${next.name} &rarr;</a>
+      </div>
+    `;
+
+    postContent.querySelectorAll('.post-gallery img').forEach(img => {
+      img.addEventListener('click', () => {
+        lightboxImg.src = img.src;
+        lightbox.classList.add('open');
+      });
+    });
+
+    postContent.querySelectorAll('.post-nav a').forEach(link => {
+      link.addEventListener('click', () => openPost(link.dataset.id));
+    });
+
+    home.classList.add('hidden');
+    post.classList.add('open');
+    window.scrollTo(0, 0);
+  }
+
+  function closePost(){
+    post.classList.remove('open');
+    home.classList.remove('hidden');
+    window.scrollTo(0, 0);
+  }
+
+  document.getElementById('backLink').addEventListener('click', closePost);
+  document.getElementById('homeLink').addEventListener('click', closePost);
+
+  lightbox.addEventListener('click', () => {
+    lightbox.classList.remove('open');
+    lightboxImg.src = "";
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if(e.key === 'Escape'){
+      lightbox.classList.remove('open');
+      if(post.classList.contains('open')) closePost();
+    }
+  });
+</script>
+
+</body>
+</html>
